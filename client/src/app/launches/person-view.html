@@ -1,0 +1,88 @@
+<a class="back" routerLink="/people">&larr; All people</a>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (!loaded()) {
+  <p class="muted">Loading…</p>
+} @else {
+  @if (astronaut(); as a) {
+    <div class="person-head">
+      @if (a.image) {
+        <img class="portrait" [src]="a.image" [alt]="a.name" (error)="$any($event.target).style.display = 'none'" />
+      }
+      <div>
+        <h1>{{ a.name }}</h1>
+        <div class="head-meta">
+          <span class="prov" [class]="'prov ' + agencyClass(a)">{{ a.agency.abbrev || a.agency.name }}</span>
+          <span class="status">{{ a.status }}</span>
+          @if (a.inSpace) { <span class="in-space">● currently in space</span> }
+          @if (a.nationality.length > 0) { <span class="nat">{{ a.nationality.join(', ') }}</span> }
+        </div>
+      </div>
+    </div>
+
+    <section class="card">
+      <h2>Spaceflight record</h2>
+      <div class="stats">
+        @if (a.flightsCount !== null) {
+          <div class="stat"><span class="n">{{ a.flightsCount }}</span><span class="l">flights</span></div>
+        }
+        @if (a.spacewalksCount !== null) {
+          <div class="stat"><span class="n">{{ a.spacewalksCount }}</span><span class="l">spacewalks</span></div>
+        }
+        @if (timeInSpace(a)) {
+          <div class="stat"><span class="n">{{ timeInSpace(a) }}</span><span class="l">in space</span></div>
+        }
+      </div>
+      <div class="meta-row">
+        @if (a.firstFlight) { <span>First flight: <b>{{ date(a.firstFlight) }}</b></span> }
+        @if (a.lastFlight && a.lastFlight !== a.firstFlight) { <span>Latest flight: <b>{{ date(a.lastFlight) }}</b></span> }
+        @if (a.dateOfBirth) { <span>Born: <b>{{ date(a.dateOfBirth) }}</b></span> }
+        @if (a.dateOfDeath) { <span>Died: <b>{{ date(a.dateOfDeath) }}</b></span> }
+      </div>
+    </section>
+
+    @if (a.bio) {
+      <section class="card">
+        <h2>About</h2>
+        <p class="desc">{{ a.bio }}</p>
+      </section>
+    }
+
+    <div class="links">
+      @if (a.wiki) { <a class="btn" [href]="a.wiki" target="_blank" rel="noopener">Wikipedia</a> }
+    </div>
+  }
+
+  @if (!astronaut() && note(); as n) {
+    <div class="person-head">
+      @if (n.meta.image) {
+        <img class="portrait" [src]="n.meta.image" [alt]="n.title" (error)="$any($event.target).style.display = 'none'" />
+      }
+      <div>
+        <h1>{{ n.title }}</h1>
+        <div class="head-meta">
+          @if (n.meta.role) { <span class="role-chip">{{ n.meta.role }}</span> }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (note(); as n) {
+    <section class="card note">
+      <h2>Research note</h2>
+      <div class="md" [innerHTML]="noteHtml()"></div>
+      @if (n.meta.retrieved) { <p class="researched">Researched: {{ n.meta.retrieved }}</p> }
+    </section>
+  } @else if (astronaut(); as a) {
+    <p class="muted note-hint">
+      No research note for this person yet — one appears here when a research agent
+      (or you) writes a Markdown file with <code>personId: {{ a.id }}</code>
+      into the data folder's <code>people/</code> folder.
+    </p>
+  }
+
+  @if (aiPrompt(); as p) {
+    <app-ask-ai label="Ask AI about this person:" [prompt]="p" />
+  }
+}

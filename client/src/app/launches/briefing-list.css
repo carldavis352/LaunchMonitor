@@ -1,0 +1,49 @@
+h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.8rem;
+}
+
+.error {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.brief-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.brief-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.brief-row:hover {
+  border-color: var(--accent);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 0.8rem;
+  color: var(--faint);
+}

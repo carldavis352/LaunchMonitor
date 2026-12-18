@@ -1,0 +1,266 @@
+.error {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+}
+
+.stale-note {
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 1.1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: 0.6rem 0;
+}
+
+.chip.jump {
+  border-style: dashed;
+}
+
+.launch-section {
+  scroll-margin-top: 3.4rem;
+}
+
+.chip {
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+}
+
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.chips .meta {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--faint);
+}
+
+.launch-section h2 {
+  font-size: 1.05rem;
+  margin: 1.4rem 0 0.6rem;
+}
+
+.launch-section:first-of-type h2 {
+  margin-top: 0;
+}
+
+.launch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.launch-row {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.9rem;
+  cursor: pointer;
+}
+
+.launch-row.expanded {
+  border-color: var(--accent);
+}
+
+.row-top {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+}
+
+.when {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  color: var(--muted);
+  min-width: 11rem;
+}
+
+.lname {
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.lname:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.select {
+  font-size: 0.85rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+}
+
+.chips .search {
+  font-size: 0.85rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.2rem 0.55rem;
+  min-width: 12rem;
+}
+
+.prov {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.prov.spacex { background: var(--prov-spacex-bg); color: var(--prov-spacex-text); }
+.prov.blue   { background: var(--prov-blue-bg);   color: var(--prov-blue-text); }
+.prov.nasa   { background: var(--prov-nasa-bg);   color: var(--prov-nasa-text); }
+.prov.other  { background: var(--prov-other-bg);  color: var(--prov-other-text); }
+
+.status {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.status.good    { color: var(--ok); }
+.status.bad     { color: var(--danger-text); }
+.status.neutral { color: var(--faint); }
+
+.row-sub {
+  font-size: 0.82rem;
+  color: var(--faint);
+  margin-top: 0.15rem;
+}
+
+.rocket-link {
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 2px;
+}
+
+.rocket-link:hover {
+  color: var(--accent);
+}
+
+.badge-briefing {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--accent-soft-border);
+  background: var(--accent-soft-bg);
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+  text-decoration: none;
+}
+
+.row-expand {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+  font-size: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  cursor: default;
+}
+
+.launch-photo {
+  max-width: 340px;
+  max-height: 200px;
+  width: auto;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.row-expand p {
+  margin: 0;
+  max-width: 72ch;
+  white-space: pre-line;
+}
+
+/* Researched briefing summary shown in place of the LL2 blurb. */
+.briefing-summary {
+  max-width: 72ch;
+}
+
+.briefing-summary p {
+  margin: 0 0 0.5rem;
+  white-space: normal;
+}
+
+.briefing-summary a {
+  color: var(--accent, #2f6fed);
+}
+
+.expand-meta {
+  display: flex;
+  gap: 1.4rem;
+  flex-wrap: wrap;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.expand-meta b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.expand-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.btn {
+  font-size: 0.85rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 0.3rem 0.75rem;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.btn:hover {
+  background: var(--toolbar-hover);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+}

@@ -1,0 +1,17 @@
+<a class="back" routerLink="/">&larr; All launches</a>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (briefing() === null) {
+  <p class="muted">Loading…</p>
+} @else {
+  <div class="brief-head">
+    <h1>{{ briefing()!.title }}</h1>
+    <div class="brief-meta">
+      @if (briefing()!.meta.provider) { <span>{{ briefing()!.meta.provider }}</span> }
+      @if (netLabel()) { <span>Launch: {{ netLabel() }}</span> }
+      @if (briefing()!.meta.retrieved) { <span>Researched: {{ briefing()!.meta.retrieved }}</span> }
+    </div>
+  </div>
+  <div class="md brief-body" [innerHTML]="html()"></div>
+}

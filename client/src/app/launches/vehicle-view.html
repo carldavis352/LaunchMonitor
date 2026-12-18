@@ -1,0 +1,98 @@
+<a class="back" routerLink="/">&larr; All launches</a>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (vehicle() === null) {
+  <p class="muted">Loading…</p>
+} @else {
+  @if (vehicle(); as v) {
+    @if (v.verifyFlag) {
+      <div class="verify-flag" role="note">
+        <span class="verify-badge">⚠ Verify</span>
+        <span>{{ v.verifyFlag }}</span>
+      </div>
+    }
+    <div class="vehicle-head">
+      <h1>{{ v.fullName }}</h1>
+      <div class="vehicle-meta">
+        @if (v.manufacturer) { <span>{{ v.manufacturer }}</span> }
+        @if (v.active !== null) { <span>{{ v.active ? 'Active' : 'Retired' }}</span> }
+      </div>
+    </div>
+
+    @if (v.image) {
+      <img
+        class="vehicle-photo"
+        [src]="v.image"
+        [alt]="v.fullName"
+        loading="lazy"
+        (error)="$any($event.target).style.display = 'none'"
+      />
+    }
+
+    <div class="vehicle-grid">
+      <section class="card">
+        <h2>Specifications</h2>
+        <table class="spec-table">
+          <tbody>
+            @for (row of specs(); track row.label) {
+              <tr>
+                <td class="k">{{ row.label }}</td>
+                <td class="v">{{ row.value }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Track record</h2>
+        <div class="stats">
+          @if (v.totalLaunches !== null) {
+            <div class="stat"><span class="n">{{ v.totalLaunches }}</span><span class="l">launches</span></div>
+          }
+          @if (successRate()) {
+            <div class="stat"><span class="n">{{ successRate() }}</span><span class="l">success rate</span></div>
+          }
+          @if (v.consecutiveSuccesses !== null) {
+            <div class="stat"><span class="n">{{ v.consecutiveSuccesses }}</span><span class="l">consecutive successes</span></div>
+          }
+          @if (v.successfulLandings !== null && v.attemptedLandings !== null && v.attemptedLandings > 0) {
+            <div class="stat"><span class="n">{{ v.successfulLandings }}/{{ v.attemptedLandings }}</span><span class="l">landings</span></div>
+          }
+        </div>
+      </section>
+    </div>
+
+    @if (v.description) {
+      <section class="card">
+        <h2>About</h2>
+        <p class="desc">{{ v.description }}</p>
+      </section>
+    }
+
+    <div class="links">
+      @if (v.infoUrl) { <a class="btn" [href]="v.infoUrl" target="_blank" rel="noopener">Official page</a> }
+      @if (v.wikiUrl) { <a class="btn" [href]="v.wikiUrl" target="_blank" rel="noopener">Wikipedia</a> }
+      @if (grokipediaUrl(); as g) { <a class="btn" [href]="g" target="_blank" rel="noopener">Grokipedia</a> }
+    </div>
+
+    @if (aiPrompt(); as p) {
+      <app-ask-ai label="Ask AI about this rocket:" [prompt]="p" />
+    }
+
+    @if (note(); as n) {
+      <section class="card note">
+        <h2>Research note</h2>
+        <div class="md" [innerHTML]="noteHtml()"></div>
+        @if (n.meta.retrieved) { <p class="researched">Researched: {{ n.meta.retrieved }}</p> }
+      </section>
+    } @else if (v.noteSlug === null) {
+      <p class="muted note-hint">
+        No research note for this vehicle yet — one appears here when a research
+        agent (or you) writes a Markdown file with <code>vehicleId: {{ v.id }}</code>
+        into the data folder's <code>vehicles/</code> folder.
+      </p>
+    }
+  }
+}

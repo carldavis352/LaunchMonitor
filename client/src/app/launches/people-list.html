@@ -1,0 +1,97 @@
+<h1 class="page-title">People</h1>
+<p class="page-sub">
+  The astronauts of NASA, SpaceX, and Blue Origin — by default the US line,
+  from the first flight to today — plus the flight directors, engineers,
+  mathematicians, and administrators who made the missions succeed. Use the
+  role tabs to switch.
+</p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+@if (stale()) {
+  <p class="stale-note">Launch Library is unreachable — showing archived data.</p>
+}
+
+<div class="role-tabs">
+  @for (role of roles(); track role) {
+    <button class="role-tab" [class.on]="roleView() === role" (click)="setRoleView(role)">
+      {{ role }}@if (roleCount(role) >= 0) { <span class="rc">{{ roleCount(role) }}</span> }
+    </button>
+  }
+</div>
+
+@if (showingAstronauts()) {
+  <div class="controls">
+    <button class="chip" [class.on]="agency() === 'nasa'" (click)="setAgency('nasa')">NASA</button>
+    <button class="chip" [class.on]="agency() === 'spacex'" (click)="setAgency('spacex')">SpaceX</button>
+    <button class="chip" [class.on]="agency() === 'blue'" (click)="setAgency('blue')">Blue Origin</button>
+    <button class="chip" [class.on]="usOnly()" (click)="usOnly.set(!usOnly())">US only</button>
+    <button class="chip" [class.on]="flownOnly()" (click)="flownOnly.set(!flownOnly())">Has flown</button>
+    <input
+      class="search"
+      type="search"
+      placeholder="Search names…"
+      [value]="search()"
+      (input)="setSearch($any($event.target).value)"
+    />
+    @if (astronauts() !== null) {
+      <span class="meta">{{ filtered().length }} people</span>
+    }
+  </div>
+
+  @if (astronauts() === null && !error()) {
+    <p class="muted">Loading…</p>
+  }
+
+  <div class="person-rows">
+    @for (a of filtered(); track a.id) {
+      <a class="person-row" [routerLink]="['/people', a.id]">
+        @if (a.image) {
+          <img class="portrait" [src]="a.image" [alt]="a.name" loading="lazy" (error)="$any($event.target).style.display = 'none'" />
+        } @else {
+          <span class="portrait placeholder">👤</span>
+        }
+        <span class="pname">{{ a.name }}</span>
+        <span class="prov" [class]="'prov ' + agencyClass(a)">{{ agencyLabel(a) }}</span>
+        @if (a.noteSlug) { <span class="badge">Note</span> }
+        @if (a.inSpace) { <span class="in-space" title="Currently in space">● in space</span> }
+        <span class="spacer"></span>
+        <span class="pstat">{{ flightSpan(a) }}</span>
+        @if (a.flightsCount !== null) {
+          <span class="pstat"><b>{{ a.flightsCount }}</b> flight{{ a.flightsCount === 1 ? '' : 's' }}</span>
+        }
+        <span class="pstat status">{{ a.status }}</span>
+      </a>
+    }
+  </div>
+} @else {
+  <div class="controls">
+    <input
+      class="search"
+      type="search"
+      placeholder="Search names…"
+      [value]="search()"
+      (input)="setSearch($any($event.target).value)"
+    />
+    <span class="meta">{{ peopleForRole().length }} {{ roleView().toLowerCase() }}{{ peopleForRole().length === 1 ? '' : 's' }}</span>
+  </div>
+
+  <div class="person-rows">
+    @for (n of peopleForRole(); track n.slug) {
+      <a class="person-row" [routerLink]="['/people', n.slug]">
+        @if (n.meta.image) {
+          <img class="portrait" [src]="n.meta.image" [alt]="n.title" loading="lazy" (error)="$any($event.target).style.display = 'none'" />
+        } @else {
+          <span class="portrait placeholder">👤</span>
+        }
+        <span class="pname">{{ n.title }}</span>
+        <span class="role-chip">{{ n.meta.role }}</span>
+        <span class="badge">Note</span>
+      </a>
+    }
+    @if (peopleForRole().length === 0) {
+      <p class="muted">No one in this role yet.</p>
+    }
+  </div>
+}

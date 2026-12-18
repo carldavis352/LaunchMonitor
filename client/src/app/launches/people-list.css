@@ -1,0 +1,218 @@
+.page-title {
+  font-size: 1.25rem;
+  margin: 0 0 0.25rem;
+}
+
+.page-sub {
+  color: var(--muted);
+  font-size: 0.88rem;
+  margin: 0 0 1rem;
+  max-width: 72ch;
+}
+
+.error {
+  color: var(--danger-text);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+}
+
+.stale-note {
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.85rem;
+}
+
+.muted {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.role-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.role-tab {
+  font-size: 0.85rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.28rem 0.7rem;
+  cursor: pointer;
+}
+
+.role-tab:hover {
+  border-color: var(--accent);
+}
+
+.role-tab.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.role-tab .rc {
+  margin-left: 0.35rem;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.role-chip {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  margin-bottom: 1.1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--bg);
+  padding: 0.6rem 0;
+}
+
+.chip {
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 0.2rem 0.75rem;
+}
+
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+.search {
+  font-size: 0.85rem;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.25rem 0.6rem;
+  min-width: 11rem;
+}
+
+.controls .meta {
+  margin-left: auto;
+  font-size: 0.78rem;
+  color: var(--faint);
+}
+
+.section-h {
+  font-size: 1.05rem;
+  margin: 1.4rem 0 0.6rem;
+}
+
+.person-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.person-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.person-row:hover {
+  border-color: var(--accent);
+}
+
+.portrait {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.portrait.placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--code-bg);
+  font-size: 1rem;
+}
+
+.pname {
+  font-weight: 600;
+}
+
+.prov {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.prov.spacex { background: var(--prov-spacex-bg); color: var(--prov-spacex-text); }
+.prov.blue   { background: var(--prov-blue-bg);   color: var(--prov-blue-text); }
+.prov.nasa   { background: var(--prov-nasa-bg);   color: var(--prov-nasa-text); }
+.prov.all    { background: var(--prov-other-bg);  color: var(--prov-other-text); }
+
+.badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--accent);
+  border: 1px solid var(--accent-soft-border);
+  background: var(--accent-soft-bg);
+  border-radius: 4px;
+  padding: 0.1rem 0.45rem;
+}
+
+.in-space {
+  font-size: 0.75rem;
+  color: var(--ok);
+  font-weight: 600;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.pstat {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.pstat b {
+  color: var(--text);
+}
+
+.pstat.status {
+  min-width: 4.5rem;
+  text-align: right;
+}
