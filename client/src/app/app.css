@@ -1,0 +1,65 @@
+.shell-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.6rem 1.2rem;
+  background: var(--nav-bg);
+  color: var(--nav-text);
+}
+
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.shell-nav nav {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.shell-nav nav a {
+  color: var(--nav-link);
+  text-decoration: none;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+.shell-nav nav a.active,
+.shell-nav nav a:hover {
+  color: #fff;
+  background: var(--nav-hover);
+}
+
+.shell-nav .spacer {
+  flex: 1;
+}
+
+.alerts {
+  font-size: 0.78rem;
+  color: var(--nav-link);
+  white-space: nowrap;
+}
+
+.alerts.on {
+  color: var(--ok-nav);
+}
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--nav-hover);
+  color: var(--nav-text);
+  border-radius: 6px;
+  padding: 0.15rem 0.55rem;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.theme-toggle:hover {
+  background: var(--nav-hover);
+}
+
+.shell-main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.2rem;
+}

@@ -9,21 +9,29 @@
     "node": ">=24"
   },
   "workspaces": [
-    "server"
+    "server",
+    "client"
   ],
   "scripts": {
     "start": "node server/dist/server.js",
     "dev": "node scripts/dev.ts",
-    "build": "npm run build -w server",
-    "typecheck": "npm run typecheck -w server && tsc -p scripts/tsconfig.json",
+    "build": "npm run build -w server && npm run build -w client",
+    "typecheck": "npm run typecheck -w server && npm run typecheck -w client && tsc -p scripts/tsconfig.json",
     "test": "npm test -w server && npm run test:scripts",
     "test:scripts": "node --test \"test/*.test.ts\"",
     "check:private": "node scripts/check-private.ts",
     "check:conflicts": "node scripts/check-conflicts.ts",
-    "prepare": "node scripts/prepare.ts"
+    "prepare": "node scripts/prepare.ts",
+    "icons": "node scripts/icons.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "glob": ">=14.0.6",
+    "tar": "^8.1.8",
+    "css-what": ">=8.0.1",
+    "minimatch": ">=11.0.8"
   }
 }

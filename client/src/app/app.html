@@ -1,0 +1,26 @@
+<header class="shell-nav">
+  <span class="brand">Launch Monitor</span>
+  <nav>
+    <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">Timeline</a>
+    <a routerLink="/vehicles" routerLinkActive="active">Rockets</a>
+    <a routerLink="/people" routerLinkActive="active">People</a>
+    <a routerLink="/briefings" routerLinkActive="active">Briefings</a>
+  </nav>
+  <span class="spacer"></span>
+  @if (status()) {
+    <span class="alerts" [class.on]="alertsOn()" [title]="alertsOn() ? 'Email alerts are configured' : 'Set GMAIL_USER / GMAIL_APP_PASSWORD / ALERT_TO_EMAIL in launches/.env to enable email alerts'">
+      {{ alertsLabel() }}
+    </span>
+  }
+  <button
+    class="theme-toggle"
+    type="button"
+    (click)="theme.toggle()"
+    [title]="theme.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+  >
+    {{ theme.theme() === 'dark' ? '☀' : '☾' }}
+  </button>
+</header>
+<main class="shell-main">
+  <router-outlet />
+</main>

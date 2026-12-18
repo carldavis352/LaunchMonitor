@@ -1,0 +1,143 @@
+/* Global styles — plain CSS, no component library. All colors come from custom properties so
+   `<html data-theme="dark">` (set by ThemeService) restyles the whole app. */
+
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --text: #23262e;
+  --muted: #6b7284;
+  --faint: #9aa1b2;
+  --border: #e0e3ea;
+  --border-strong: #c8cdd8;
+  --accent: #2f6fed;
+  --accent-hover: #245cd0;
+  --accent-contrast: #ffffff;
+  --accent-soft-bg: #f2f6fe;
+  --accent-soft-border: #b9cdf7;
+  --danger-text: #b42318;
+  --danger-border: #e4b8b4;
+  --danger-bg: #fbeae9;
+  --toolbar-hover: #e8ebf1;
+  --code-bg: #f0f1f5;
+  --shadow: rgb(0 0 0 / 6%);
+  --mark-bg: #fde68a;
+  --nav-bg: #1f2430;
+  --nav-text: #e6e8ee;
+  --nav-link: #aab2c5;
+  --nav-hover: #323a4d;
+  --ok: #1a7f37;
+  --ok-nav: #8fd19e;
+  --prov-spacex-bg: #e8effc;
+  --prov-spacex-text: #2455b8;
+  --prov-blue-bg: #e6f2f0;
+  --prov-blue-text: #0c6e62;
+  --prov-nasa-bg: #f3e9f4;
+  --prov-nasa-text: #7a3b86;
+  --prov-other-bg: #eceef2;
+  --prov-other-text: #5a6172;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #14161c;
+  --surface: #1e222b;
+  --text: #e4e7ee;
+  --muted: #98a0b3;
+  --faint: #6d7488;
+  --border: #2c313d;
+  --border-strong: #3a4150;
+  --accent: #5b8dff;
+  --accent-hover: #7aa2ff;
+  --accent-contrast: #0f1320;
+  --accent-soft-bg: #1d2536;
+  --accent-soft-border: #33456b;
+  --danger-text: #f1918a;
+  --danger-border: #6b3d3a;
+  --danger-bg: #3a2422;
+  --toolbar-hover: #303748;
+  --code-bg: #272c38;
+  --shadow: rgb(0 0 0 / 40%);
+  --mark-bg: #7a651f;
+  --nav-bg: #10131a;
+  --nav-text: #e6e8ee;
+  --nav-link: #aab2c5;
+  --nav-hover: #2a3040;
+  --ok: #58c07a;
+  --ok-nav: #58c07a;
+  --prov-spacex-bg: #223350;
+  --prov-spacex-text: #9db9f5;
+  --prov-blue-bg: #1c322f;
+  --prov-blue-text: #7fd0c4;
+  --prov-nasa-bg: #372b3a;
+  --prov-nasa-text: #d3a8dc;
+  --prov-other-bg: #2a2f3a;
+  --prov-other-text: #a5adc0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 0.35rem 0.8rem;
+}
+
+button:hover {
+  background: var(--toolbar-hover);
+}
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-contrast);
+}
+
+button.primary:hover {
+  background: var(--accent-hover);
+}
+
+a {
+  color: var(--accent);
+}
+
+/* rendered markdown */
+.md p:first-child {
+  margin-top: 0;
+}
+.md p:last-child {
+  margin-bottom: 0;
+}
+.md pre {
+  background: var(--code-bg);
+  padding: 0.6rem;
+  border-radius: 6px;
+  overflow-x: auto;
+}
+.md code {
+  background: var(--code-bg);
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+}
+.md mark {
+  background: var(--mark-bg);
+  color: var(--text);
+  border-radius: 2px;
+  padding: 0 2px;
+}
+.md img {
+  max-width: 100%;
+}

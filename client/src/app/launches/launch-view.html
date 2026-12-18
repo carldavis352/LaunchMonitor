@@ -1,0 +1,131 @@
+<a class="back" routerLink="/">&larr; All launches</a>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (launch() === null) {
+  <p class="muted">Loading…</p>
+} @else {
+  @if (launch(); as l) {
+    <div class="launch-head">
+      <h1>{{ l.name }}</h1>
+      <div class="head-meta">
+        @for (label of l.matchedProviders; track label) {
+          <span class="prov" [class]="'prov ' + providerClass(label)">{{ label }}</span>
+        }
+        <span class="when">{{ whenFull(l) }}</span>
+        <span class="status" [class]="'status ' + statusClass(l)">{{ l.status.name }}</span>
+      </div>
+    </div>
+
+    @if (l.image) {
+      <img
+        class="launch-photo"
+        [src]="l.image"
+        [alt]="l.name"
+        loading="lazy"
+        (error)="$any($event.target).style.display = 'none'"
+      />
+    }
+
+    <section class="card">
+      <h2>Mission</h2>
+      @if (l.mission; as m) {
+        @if (m.name && m.name !== l.name) { <p class="mission-name">{{ m.name }}</p> }
+        <p class="desc">{{ m.description || 'No mission description from Launch Library.' }}</p>
+        <div class="meta-row">
+          @if (m.orbit) { <span>Orbit: <b>{{ m.orbit }}</b></span> }
+          @if (m.type) { <span>Type: <b>{{ m.type }}</b></span> }
+          @if (l.agencies.length > 0) {
+            <span>Agencies: <b>{{ agencyNames(l) }}</b></span>
+          }
+        </div>
+      } @else {
+        <p class="desc muted">Launch Library has no mission details for this launch — the briefing below (or a future one) is where they'll live.</p>
+      }
+    </section>
+
+    @if (briefing(); as b) {
+      <section class="card briefing">
+        <h2>Mission briefing</h2>
+        <div class="md" [innerHTML]="briefingHtml()"></div>
+        @if (b.meta.retrieved) { <p class="researched">Researched: {{ b.meta.retrieved }}</p> }
+      </section>
+    } @else if (l.briefingSlug === null) {
+      <p class="muted note-hint">
+        No researched briefing for this mission yet — one appears here when a
+        research agent (or you) writes a Markdown file with
+        <code>launchId: {{ l.id }}</code> into the data folder's
+        <code>briefings/</code> folder.
+      </p>
+    }
+
+    @if (l.crew.length > 0) {
+      <section class="card">
+        <h2>Crew</h2>
+        <ul class="crew-list">
+          @for (c of l.crew; track c.name) {
+            <li>
+              @if (c.astronautId) {
+                <a class="crew-link" [routerLink]="['/people', c.astronautId]">{{ c.name }}</a>
+              } @else {
+                <b>{{ c.name }}</b>
+              }
+              <span class="crew-role">{{ c.role }}</span>
+              @if (c.agency) { <span class="crew-agency">{{ c.agency }}</span> }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="card">
+      <h2>Flight</h2>
+      <div class="meta-row">
+        <span>Rocket:
+          @if (l.vehicleId) {
+            <a class="inline-link" [routerLink]="['/vehicles', l.vehicleId]"><b>{{ l.rocket }}</b></a>
+          } @else { <b>{{ l.rocket }}</b> }
+        </span>
+        <span>Pad: <b>{{ l.pad.name }}@if (l.pad.location) {, {{ l.pad.location }}}</b></span>
+        @if (windowLabel(l)) { <span>Window: <b>{{ windowLabel(l) }}</b></span> }
+        <span>Provider: <b>{{ l.provider.name }}</b></span>
+      </div>
+    </section>
+
+    @if (l.videos.length > 0) {
+      <section class="card">
+        <h2>Videos</h2>
+        @if (embedUrl(); as e) {
+          <div class="video-embed">
+            <iframe
+              [src]="e"
+              title="Launch video"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+        }
+        <ul class="video-list">
+          @for (v of l.videos; track v.url) {
+            <li>
+              <a [href]="v.url" target="_blank" rel="noopener">▶ {{ v.title }}</a>
+              <span class="video-source">{{ videoLabel(v) }}</span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <div class="actions">
+      @if (l.vehicleId) {
+        <a class="btn" [routerLink]="['/vehicles', l.vehicleId]">About the rocket</a>
+      }
+    </div>
+
+    @if (aiPrompt(); as p) {
+      <app-ask-ai label="Ask AI about this mission:" [prompt]="p" />
+    }
+  }
+}

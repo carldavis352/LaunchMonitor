@@ -1,0 +1,37 @@
+<h1 class="page-title">Rockets</h1>
+<p class="page-sub">Every vehicle in the timeline — click through for live specs, track record, and the research note.</p>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (rockets() === null) {
+  <p class="muted">Loading…</p>
+}
+
+@if (rockets() !== null) {
+  <div class="toolbar">
+    <input
+      class="search"
+      type="search"
+      placeholder="Search rockets…"
+      [value]="search()"
+      (input)="setSearch($any($event.target).value)"
+    />
+    <span class="meta">{{ filtered().length }} of {{ rockets()!.length }}</span>
+  </div>
+}
+
+<div class="rocket-rows">
+  @if (rockets() !== null && filtered().length === 0) {
+    <p class="muted">No rockets match “{{ search() }}”.</p>
+  }
+  @for (r of filtered(); track r.vehicleId) {
+    <a class="rocket-row" [routerLink]="['/vehicles', r.vehicleId]">
+      <span class="rname">{{ r.rocket }}</span>
+      @if (r.noteSlug) { <span class="badge">Research note</span> }
+      <span class="spacer"></span>
+      <span class="rstat"><b>{{ r.launches }}</b> in timeline</span>
+      @if (r.upcoming > 0) { <span class="rstat"><b>{{ r.upcoming }}</b> upcoming</span> }
+      @if (lastLabel(r)) { <span class="rstat">latest {{ lastLabel(r) }}</span> }
+    </a>
+  }
+</div>

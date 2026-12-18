@@ -1,0 +1,187 @@
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+@if (stale()) {
+  <p class="stale-note">Launch Library is unreachable — showing the last data received.</p>
+}
+
+<div class="chips">
+  <input
+    class="search"
+    type="search"
+    placeholder="Search launches…"
+    [value]="query()"
+    (input)="setQuery($any($event.target).value)"
+  />
+  <button class="chip jump" (click)="jumpTo('upcoming')" title="Jump to upcoming launches">↓ Upcoming</button>
+  <button class="chip jump" (click)="jumpTo('recent')" title="Jump to recent launches">↓ Recent</button>
+  <button class="chip" [class.on]="active().size === 0" (click)="showAll()">All</button>
+  @for (name of providerNames(); track name) {
+    <button class="chip" [class.on]="active().has(name)" (click)="toggleProvider(name)">
+      {{ name }}
+    </button>
+  }
+  <select class="select" [value]="rocketFilter()" (change)="setRocket($any($event.target).value)" aria-label="Filter by rocket">
+    <option value="">All rockets</option>
+    @for (r of rocketNames(); track r) {
+      <option [value]="r">{{ r }}</option>
+    }
+  </select>
+  <select class="select" [value]="sortOrder()" (change)="setSort($any($event.target).value)" aria-label="History sort order">
+    <option value="newest">History: newest first</option>
+    <option value="oldest">History: oldest first</option>
+  </select>
+  @if (fetchedAt()) {
+    <span class="meta">updated {{ fetchedAtLabel() }} · Launch Library 2</span>
+  }
+</div>
+
+<section class="launch-section" id="upcoming">
+  <h2>Upcoming</h2>
+  @if (upcoming() === null) {
+    <p class="muted">Loading…</p>
+  } @else if (filteredUpcoming().length === 0) {
+    <p class="muted">No upcoming launches for this filter.</p>
+  }
+  <div class="launch-list">
+    @for (l of filteredUpcoming(); track l.id) {
+      <div class="launch-row" [class.expanded]="expandedId() === l.id" (click)="toggleExpand(l)">
+        <div class="row-top">
+          <span class="when">{{ when(l) }}</span>
+          @for (label of l.matchedProviders; track label) {
+            <span class="prov" [class]="'prov ' + providerClass(label)">{{ label }}</span>
+          }
+          <a class="lname" [routerLink]="['/launches', l.id]" (click)="$event.stopPropagation()">{{ l.name }}</a>
+          @if (l.briefingSlug) {
+            <a class="badge-briefing" [routerLink]="['/briefings', l.briefingSlug]" (click)="$event.stopPropagation()">Briefing</a>
+          }
+          <span class="status" [class]="'status ' + statusClass(l)">{{ l.status.abbrev }}</span>
+        </div>
+        <div class="row-sub">
+          @if (l.vehicleId) {
+            <a class="rocket-link" [routerLink]="['/vehicles', l.vehicleId]" (click)="$event.stopPropagation()">{{ l.rocket }}</a>
+          } @else {
+            {{ l.rocket }}
+          }
+          · {{ l.pad.name }}@if (l.pad.location) {, {{ l.pad.location }}}
+        </div>
+        @if (expandedId() === l.id) {
+          <div class="row-expand" (click)="$event.stopPropagation()">
+            @if (l.image) {
+              <img
+                class="launch-photo"
+                [src]="l.image"
+                [alt]="l.name"
+                loading="lazy"
+                (error)="$any($event.target).style.display = 'none'"
+              />
+            }
+            @if (summaryHtml(l.id); as sh) {
+              <div class="briefing-summary" [innerHTML]="sh"></div>
+            }
+            @if (l.mission; as m) {
+              @if (!summaryHtml(l.id)) {
+                <p>{{ m.description || 'No mission description available.' }}</p>
+              }
+              <div class="expand-meta">
+                @if (m.orbit) { <span>Orbit: <b>{{ m.orbit }}</b></span> }
+                @if (m.type) { <span>Type: <b>{{ m.type }}</b></span> }
+                <span>Status: <b>{{ l.status.name }}</b></span>
+                @if (l.crew.length > 0) { <span>Crew: <b>{{ crewNames(l) }}</b></span> }
+              </div>
+            } @else {
+              <p>No mission details available.</p>
+            }
+            <div class="expand-actions">
+              <a class="btn primary" [routerLink]="['/launches', l.id]">Mission details</a>
+              @if (l.briefingSlug) {
+                <a class="btn" [routerLink]="['/briefings', l.briefingSlug]">Read briefing</a>
+              }
+              @for (v of l.videos.slice(0, 3); track v.url) {
+                <a class="btn" [href]="v.url" target="_blank" rel="noopener" [title]="v.title">▶ {{ videoLabel(v) }}</a>
+              }
+              @if (l.vehicleId) {
+                <a class="btn" [routerLink]="['/vehicles', l.vehicleId]">About the rocket</a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="launch-section" id="recent">
+  <h2>Recent</h2>
+  @if (previous() === null) {
+    <p class="muted">Loading…</p>
+  } @else if (filteredPrevious().length === 0) {
+    <p class="muted">No recent launches for this filter.</p>
+  }
+  <div class="launch-list">
+    @for (l of filteredPrevious(); track l.id) {
+      <div class="launch-row" [class.expanded]="expandedId() === l.id" (click)="toggleExpand(l)">
+        <div class="row-top">
+          <span class="when">{{ when(l) }}</span>
+          @for (label of l.matchedProviders; track label) {
+            <span class="prov" [class]="'prov ' + providerClass(label)">{{ label }}</span>
+          }
+          <a class="lname" [routerLink]="['/launches', l.id]" (click)="$event.stopPropagation()">{{ l.name }}</a>
+          @if (l.briefingSlug) {
+            <a class="badge-briefing" [routerLink]="['/briefings', l.briefingSlug]" (click)="$event.stopPropagation()">Briefing</a>
+          }
+          <span class="status" [class]="'status ' + statusClass(l)">{{ l.status.abbrev }}</span>
+        </div>
+        <div class="row-sub">
+          @if (l.vehicleId) {
+            <a class="rocket-link" [routerLink]="['/vehicles', l.vehicleId]" (click)="$event.stopPropagation()">{{ l.rocket }}</a>
+          } @else {
+            {{ l.rocket }}
+          }
+          · {{ l.pad.name }}@if (l.pad.location) {, {{ l.pad.location }}}
+        </div>
+        @if (expandedId() === l.id) {
+          <div class="row-expand" (click)="$event.stopPropagation()">
+            @if (l.image) {
+              <img
+                class="launch-photo"
+                [src]="l.image"
+                [alt]="l.name"
+                loading="lazy"
+                (error)="$any($event.target).style.display = 'none'"
+              />
+            }
+            @if (summaryHtml(l.id); as sh) {
+              <div class="briefing-summary" [innerHTML]="sh"></div>
+            }
+            @if (l.mission; as m) {
+              @if (!summaryHtml(l.id)) {
+                <p>{{ m.description || 'No mission description available.' }}</p>
+              }
+              <div class="expand-meta">
+                @if (m.orbit) { <span>Orbit: <b>{{ m.orbit }}</b></span> }
+                @if (m.type) { <span>Type: <b>{{ m.type }}</b></span> }
+                <span>Status: <b>{{ l.status.name }}</b></span>
+                @if (l.crew.length > 0) { <span>Crew: <b>{{ crewNames(l) }}</b></span> }
+              </div>
+            } @else {
+              <p>No mission details available.</p>
+            }
+            <div class="expand-actions">
+              <a class="btn primary" [routerLink]="['/launches', l.id]">Mission details</a>
+              @if (l.briefingSlug) {
+                <a class="btn" [routerLink]="['/briefings', l.briefingSlug]">Read briefing</a>
+              }
+              @for (v of l.videos.slice(0, 3); track v.url) {
+                <a class="btn" [href]="v.url" target="_blank" rel="noopener" [title]="v.title">▶ {{ videoLabel(v) }}</a>
+              }
+              @if (l.vehicleId) {
+                <a class="btn" [routerLink]="['/vehicles', l.vehicleId]">About the rocket</a>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</section>

@@ -1,0 +1,24 @@
+<h2>Mission briefings</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+} @else if (briefings() === null) {
+  <p class="muted">Loading…</p>
+} @else if (briefings()!.length === 0) {
+  <p class="muted">
+    No briefings yet. They appear here when the research agent (or you) writes
+    Markdown files into the data folder's <code>briefings/</code> folder.
+  </p>
+}
+
+<div class="brief-list">
+  @for (b of briefings() ?? []; track b.slug) {
+    <a class="brief-row" [routerLink]="['/briefings', b.slug]">
+      <span class="title">{{ b.title }}</span>
+      <span class="meta">
+        @if (b.meta.provider) { {{ b.meta.provider }} }
+        @if (netLabel(b)) { · {{ netLabel(b) }} }
+      </span>
+    </a>
+  }
+</div>
