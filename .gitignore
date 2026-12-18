@@ -182,3 +182,4 @@ release-assets/
 .claude/settings.local.json
 .claude/worktrees/
 .playwright-mcp/
+research/*.log
