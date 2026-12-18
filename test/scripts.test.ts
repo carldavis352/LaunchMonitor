@@ -216,7 +216,7 @@ describe('the Windows installer', () => {
 
   it('never deletes settings or data on uninstall', () => {
     const block = /\[UninstallDelete\]([\s\S]*?)\n\[/.exec(iss)![1]!;
-    const lines = block.split('\n').filter((l) => /^Type:/.test(l));
+    const lines = block.split(/\r?\n/).filter((l) => /^Type:/.test(l));
     assert.deepEqual(lines, ['Type: files; Name: "{localappdata}\\Launch Monitor\\server.log"']);
   });
 
