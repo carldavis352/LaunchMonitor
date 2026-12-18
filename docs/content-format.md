@@ -5,7 +5,7 @@ folder**: mission briefings, rocket notes, people notes, extra video links and "
 **The file format is the interface.** You, or an AI agent, write a file, and the app shows it on
 the next page load: no restart, no import.
 
-Find the data folder on the app's **Status** line, or ask the server:
+Find the data folder in the settings ([configuration.md](configuration.md)), or ask the server:
 
 ```sh
 curl http://127.0.0.1:8790/api/health      # → { "ok": true, "version": "…", "dataDir": "…" }
