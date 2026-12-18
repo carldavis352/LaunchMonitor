@@ -155,3 +155,29 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# ---------------------------------------------------------------------------
+# Launch Monitor: personal and local files (never commit)
+# ---------------------------------------------------------------------------
+# Private context and the personal-data denylist for scripts/check-private.ts
+CLAUDE.local.md
+AGENTS.local.md
+*.local.md
+
+# Your settings and email credentials (the committed examples end in .example*)
+/config.json
+!*.example.json
+
+# Launch data, notes and logs written by a running copy
+/data/
+*.log
+
+# Build output and release files
+dist/
+.angular/
+installer/output/
+release-assets/
+
+# Local tooling
+.claude/settings.local.json
+.claude/worktrees/
