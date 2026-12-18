@@ -39,7 +39,11 @@ const sha256Of = (bytes: Uint8Array) => createHash('sha256').update(bytes).diges
  * against its pin before it is written anywhere, so a file that does not match never reaches disk.
  */
 export async function pinned(what: string, pin: { url: string; sha256: string }, file: string): Promise<string> {
-  if (existsSync(file) && sha256Of(readFileSync(file)) === pin.sha256) return file;
+  try {
+    if (sha256Of(readFileSync(file)) === pin.sha256) return file;
+  } catch {
+    // not cached yet
+  }
   await mkdir(dirname(file), { recursive: true });
   console.log(`Downloading ${pin.url}`);
   const res = await fetch(pin.url, { signal: AbortSignal.timeout(300_000) });
