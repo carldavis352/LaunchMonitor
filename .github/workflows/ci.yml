@@ -1,0 +1,107 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  # Node.js 24 (the oldest supported, engines.node) and 26 (Active LTS).
+  test:
+    name: ${{ format('test node {0} ({1})', matrix.node, matrix.os) }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [24, 26]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  # The archive people download for Linux and macOS is made, unpacked and started.
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run package -- v0.0.1
+      - name: It starts
+        run: |
+          tar -xzf release-assets/launch-monitor-v0.0.1.tar.gz -C "$RUNNER_TEMP"
+          app="$RUNNER_TEMP/launch-monitor-v0.0.1"
+          printf '{ "dataDir": "%s", "notifications": { "enabled": false } }\n' "$RUNNER_TEMP/launch-data" > "$app/config.json"
+          "$app/start.sh" &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8790/api/health && break; sleep 1; done
+          echo
+          curl -fs http://127.0.0.1:8790/api/health | grep '"version":"0.0.1"'
+          curl -fs http://127.0.0.1:8790/api/health | grep "\"dataDir\":\"$RUNNER_TEMP/launch-data\""
+          curl -fs http://127.0.0.1:8790/ | grep '<app-root>'
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - name: No personal details in the files
+        run: npm run check:private
+      - name: No leftover merge-conflict markers
+        run: npm run check:conflicts
+      - name: Shell scripts
+        run: |
+          command -v shellcheck >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q shellcheck; }
+          shellcheck deploy/linux/*.sh research/*.sh .githooks/*
+      - name: Commit messages and pull request text
+        # Dependabot's own pull requests carry its sign-off address and upstream release notes; their files are still checked above.
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          RANGE: ${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          node scripts/check-private.ts --range "$RANGE"
+          printf '%s\n%s\n%s\n' "$BRANCH" "$PR_TITLE" "$PR_BODY" | node scripts/check-private.ts --stdin
+          for sha in $(git rev-list --no-merges "$RANGE"); do
+            git log -1 --format=%B "$sha" > "$RUNNER_TEMP/msg"
+            node scripts/check-commit-msg.ts "$RUNNER_TEMP/msg" || { echo "in commit $sha"; exit 1; }
+          done
+      - name: Dependency audit
+        run: npm audit --audit-level=high
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

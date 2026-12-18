@@ -1,0 +1,45 @@
+name: Windows installer
+
+# Builds the installer by hand, to try it, and on pull requests that change it. A release builds
+# its own, with the same steps.
+on:
+  pull_request:
+    paths:
+      - 'installer/**'
+      - 'scripts/build-installer.ts'
+      - 'scripts/package.ts'
+      - 'server/src/server.ts'
+      - 'server/src/config.ts'
+      - '.github/actions/build-installer/**'
+      - '.github/workflows/installer.yml'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, like v1.2.3 (empty: a development build)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: ./.github/actions/build-installer
+        with:
+          version: ${{ inputs.version }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: launch-monitor-windows-installer
+          path: installer/output/launch-monitor-setup-*.exe
+          if-no-files-found: error

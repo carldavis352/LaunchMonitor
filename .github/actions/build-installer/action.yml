@@ -1,0 +1,66 @@
+name: Build the Windows installer
+description: >
+  Installs the pinned Inno Setup (checked by its SHA-256 before it runs), builds
+  installer/output/launch-monitor-setup-<version>.exe, then installs it in a temporary folder and
+  checks that it starts with the chosen data folder. The caller has checked out the code and run
+  npm ci and npm run build.
+
+inputs:
+  version:
+    description: The version to build (v1.2.3 or 1.2.3). Empty makes a development build.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Inno Setup (pinned, checked)
+      shell: pwsh
+      env:
+        INNO_VERSION: 6.7.3
+        INNO_URL: https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe
+        INNO_SHA256: 9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732
+      run: |
+        $setup = Join-Path $env:RUNNER_TEMP "innosetup-$env:INNO_VERSION.exe"
+        Invoke-WebRequest -Uri $env:INNO_URL -OutFile $setup
+        $hash = (Get-FileHash -Algorithm SHA256 $setup).Hash.ToLower()
+        if ($hash -ne $env:INNO_SHA256) { throw "Inno Setup $env:INNO_VERSION does not match its pinned SHA-256 ($hash)" }
+        $dir = Join-Path $env:RUNNER_TEMP 'inno'
+        $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', "/DIR=$dir" -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "Inno Setup did not install ($($p.ExitCode))" }
+        "ISCC=$(Join-Path $dir 'ISCC.exe')" >> $env:GITHUB_ENV
+    - name: Build
+      shell: pwsh
+      env:
+        VERSION: ${{ inputs.version }}
+      run: node scripts/build-installer.ts "$env:VERSION"
+    - name: Install it, and check that it starts
+      shell: pwsh
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        $setup = Get-Item installer/output/launch-monitor-setup-*.exe
+        $expected = if ($env:VERSION) { $env:VERSION -replace '^v', '' } else { '0.0.0-development' }
+        $app = Join-Path $env:RUNNER_TEMP 'app'
+        $data = Join-Path $env:RUNNER_TEMP 'Launch data'
+        $p = Start-Process $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/TASKS=', "/DIR=`"$app`"", "/DATADIR=`"$data`"" -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "The installer failed ($($p.ExitCode))" }
+        $settings = Join-Path $env:LOCALAPPDATA 'Launch Monitor'
+        $config = Get-Content (Join-Path $settings 'config.json') -Raw | ConvertFrom-Json
+        if ($config.dataDir -ne $data) { throw "config.json names another data folder: $($config.dataDir)" }
+        if (-not (Test-Path (Join-Path $settings '.env'))) { throw 'The .env file was not written' }
+        Start-Process (Join-Path $app 'LaunchMonitor.exe') '--background'
+        $health = $null
+        for ($i = 0; $i -lt 60; $i++) { try { $health = Invoke-RestMethod http://127.0.0.1:8790/api/health; break } catch { Start-Sleep -Milliseconds 500 } }
+        if (-not $health) { throw 'Launch Monitor did not start' }
+        $health | ConvertTo-Json
+        if ($health.dataDir -ne $data) { throw 'Launch Monitor did not start with the chosen data folder' }
+        if ($health.version -ne $expected) { throw "Launch Monitor says version $($health.version), not $expected" }
+        if (-not (Invoke-WebRequest http://127.0.0.1:8790/ -UseBasicParsing).Content.Contains('<app-root>')) { throw 'The web app is not served' }
+        $q = Start-Process (Join-Path $app 'LaunchMonitor.exe') '--quit' -Wait -PassThru
+        if ($q.ExitCode -ne 0) { throw 'Launch Monitor did not quit' }
+        Start-Sleep -Seconds 2
+        if (Get-NetTCPConnection -LocalPort 8790 -State Listen -ErrorAction SilentlyContinue) { throw 'The server kept running after the tray program quit' }
+        $u = Start-Process (Join-Path $app 'unins000.exe') -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait -PassThru
+        if ($u.ExitCode -ne 0) { throw 'The uninstaller failed' }
+        if (-not (Test-Path (Join-Path $settings 'config.json'))) { throw 'Uninstalling deleted the settings' }
