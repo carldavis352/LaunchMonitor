@@ -241,3 +241,31 @@ describe('the icon', () => {
     assert.equal(file.readUInt32LE(last + 8) + file.readUInt32LE(last + 12), file.length);
   });
 });
+
+describe('the repository setup', () => {
+  it('releases the files the workflows build, and commits nothing to master', () => {
+    const config = JSON.parse(read('.releaserc.json')) as { branches: string[]; plugins: [string, { assets?: { path: string }[] }][] };
+    assert.deepEqual(config.branches, ['master']);
+    const names = config.plugins.map((p) => p[0]);
+    assert.ok(!names.includes('@semantic-release/git') && !names.includes('@semantic-release/npm'));
+    const assets = config.plugins.find((p) => p[0] === '@semantic-release/github')![1].assets!.map((a) => a.path);
+    assert.deepEqual(assets, ['release-assets/launch-monitor-setup-*.exe', 'release-assets/launch-monitor-v*.tar.gz', 'release-assets/SHA256SUMS']);
+  });
+
+  it('pins every action to a commit, and semantic-release to versions', () => {
+    for (const file of ['ci.yml', 'codeql.yml', 'installer.yml', 'release.yml']) {
+      for (const m of read(`.github/workflows/${file}`).matchAll(/uses: ([^\s]+)/g)) {
+        if (m[1]!.startsWith('./')) continue;
+        assert.match(m[1]!, /@[0-9a-f]{40}$/, `${file}: ${m[1]}`);
+      }
+    }
+    const tools = JSON.parse(read('.github/release-tools/package.json')) as { dependencies: Record<string, string> };
+    for (const [name, version] of Object.entries(tools.dependencies)) assert.match(version, /^\d+\.\d+\.\d+$/, name);
+  });
+
+  it('ignores personal files but keeps the examples', () => {
+    const ignored = (path: string) => spawnSync('git', ['check-ignore', '-q', '--no-index', path], { cwd: root }).status === 0;
+    for (const path of ['CLAUDE.local.md', 'config.json', '.env', 'data/x.json', 'research/research.log']) assert.ok(ignored(path), path);
+    for (const path of ['config.example.json', '.env.example']) assert.ok(!ignored(path), path);
+  });
+});
