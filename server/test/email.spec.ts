@@ -157,6 +157,20 @@ describe('markdownToEmailHtml', () => {
   });
 });
 
+describe('escaping', () => {
+  it('keeps quotes in URLs and names from breaking out of an attribute', () => {
+    const evil = 'https://example.com/"onmouseover="alert(1)';
+    const html = buildLaunchAlertHtml(
+      { ...LAUNCH, name: 'A "quoted" <name>', videos: [{ url: evil, title: 'x', source: 'y' }] },
+      1,
+      'http://x',
+    );
+    expect(html).not.toContain('"onmouseover');
+    expect(html).toContain('&quot;onmouseover=&quot;');
+    expect(html).toContain('A &quot;quoted&quot; &lt;name&gt;');
+  });
+});
+
 describe('createEmailer', () => {
   it('sends a launch alert through the transport, mission type in the subject', async () => {
     const transport = mockTransport();
