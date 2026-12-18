@@ -22,7 +22,9 @@
     "check:private": "node scripts/check-private.ts",
     "check:conflicts": "node scripts/check-conflicts.ts",
     "prepare": "node scripts/prepare.ts",
-    "icons": "node scripts/icons.ts"
+    "icons": "node scripts/icons.ts",
+    "package": "node scripts/package.ts",
+    "installer": "node scripts/build-installer.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
