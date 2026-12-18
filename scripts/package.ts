@@ -1,11 +1,11 @@
 // Stages the built app as it is released: the compiled server and web app, the documentation, the
 // production packages, and everybody's licences. The Windows installer (scripts/build-installer.ts)
-// and the archive for Linux and macOS are both made from it.
+// and the archive for Linux are both made from it.
 //
 //   npm run build
 //   npm run package [-- v1.2.3]      release-assets/launch-monitor-v1.2.3.tar.gz
 //
-// Run it on Linux or macOS for a release: Windows does not record that start.sh may be executed.
+// Run it on Linux for a release: Windows does not record that start.sh may be executed.
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { chmod, cp, mkdir, rm } from 'node:fs/promises';

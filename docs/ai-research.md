@@ -14,7 +14,7 @@ With Launch Monitor running and Claude Code installed and signed in, from a copy
 repository:
 
 ```sh
-research/run.sh research      # Linux/macOS
+research/run.sh research      # Linux
 ```
 
 ```powershell
@@ -42,7 +42,7 @@ Register-ScheduledTask -TaskName 'Launch Monitor research' -Action $run `
   -Trigger (New-ScheduledTaskTrigger -Daily -At 8am)
 ```
 
-**Linux/macOS (cron)**: `crontab -e`, then
+**Linux (cron)**: `crontab -e`, then
 
 ```text
 0 8 * * *  /path/to/LaunchMonitor/research/run.sh research && /path/to/LaunchMonitor/research/run.sh verify

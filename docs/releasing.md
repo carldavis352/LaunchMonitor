@@ -8,7 +8,7 @@ Releases are automatic. Every merge to `master` runs [release.yml](../.github/wo
    one, and a `!` or `BREAKING CHANGE:` a major one. `docs:`, `ci:`, `chore:`, `test:` and the
    like make none on their own;
 3. if there is a version, the Windows installer is built, installed and started once on a
-   Windows machine, and the Linux/macOS archive is built;
+   Windows machine, and the Linux archive is built;
 4. `SHA256SUMS` and GitHub build attestations are made for the files, the tag `v<version>` is
    pushed, and the GitHub release is published with notes made from the commits.
 
