@@ -38,6 +38,8 @@ Rules for every file:
 
 ## Mission briefings (`briefings/<slug>.md`)
 
+![A briefing shown on its launch page](images/launch.png)
+
 A briefing attaches to a launch by its Launch Library id (`launchId`), which you can find in
 `GET /api/launches/upcoming` (or `/previous`), field `id`, or on the launch's page in the app.
 Skip any launch whose id is already in an existing briefing.

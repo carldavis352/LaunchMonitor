@@ -19,6 +19,12 @@ mission briefings beside the live data.
 It runs on your own computer (Windows installer, or Node.js on Linux) and listens only
 on `127.0.0.1`, or optionally your Tailscale address to reach it from your phone.
 
+![The launch timeline](docs/images/timeline.png)
+
+| A launch with its briefing | A rocket's specs and track record | Dark theme |
+| --- | --- | --- |
+| ![A launch page with its mission briefing](docs/images/launch.png) | ![A rocket page](docs/images/rocket.png) | ![The timeline in the dark theme](docs/images/timeline-dark.png) |
+
 ## Get started
 
 **Windows**: download `launch-monitor-setup-<version>.exe` from the
