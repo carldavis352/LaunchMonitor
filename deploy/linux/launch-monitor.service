@@ -1,0 +1,24 @@
+# systemd unit for Launch Monitor. A template: deploy/linux/install.sh fills in the
+# __PLACEHOLDERS__ and installs it as /etc/systemd/system/launch-monitor.service.
+[Unit]
+Description=Launch Monitor (rocket launch tracker and email alerts)
+# tailscaled is optional: After= on a missing unit is ignored, but when the config binds the
+# tailscale address, starting after it avoids a race.
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__APP__
+Environment=NODE_ENV=production
+Environment=LAUNCH_MONITOR_HOME=__HOME__
+ExecStart=__NODE__ __APP__/server/dist/server.js
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
