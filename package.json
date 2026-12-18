@@ -1,0 +1,23 @@
+{
+  "name": "launch-monitor",
+  "version": "0.0.0-development",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Track rocket launches, get email alerts before they fly, and keep researched mission briefings beside the live data.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc -p scripts/tsconfig.json",
+    "test": "npm run test:scripts",
+    "test:scripts": "node --test \"test/*.test.ts\"",
+    "check:private": "node scripts/check-private.ts",
+    "check:conflicts": "node scripts/check-conflicts.ts",
+    "prepare": "node scripts/prepare.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.2"
+  }
+}
