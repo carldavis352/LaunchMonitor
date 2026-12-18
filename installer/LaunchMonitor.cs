@@ -291,9 +291,13 @@ sealed class Tray : IDisposable
             }
             message = "A test email was sent. Check the inbox of ALERT_TO_EMAIL.";
         }
-        catch (WebException)
+        catch (WebException e)
         {
-            message = "No email was sent. Fill in .env in the settings folder (see Open settings folder), then choose \"Restart the server\" and try again.";
+            var response = e.Response as HttpWebResponse;
+            if (response != null && (int)response.StatusCode == 429)
+                message = "A test email was sent a moment ago. Wait half a minute before sending another.";
+            else
+                message = "No email was sent. Fill in .env in the settings folder (see Open settings folder), then choose \"Restart the server\" and try again.";
         }
         Later(delegate { icon.ShowBalloonTip(10000, Name, message, ToolTipIcon.Info); });
     }

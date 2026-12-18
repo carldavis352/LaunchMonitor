@@ -30,6 +30,9 @@ function p(req: Request, name: string): string {
   return Array.isArray(v) ? (v[0] ?? '') : (v ?? '');
 }
 
+/** The shortest time between two test emails. */
+export const TEST_EMAIL_INTERVAL_MS = 30_000;
+
 export interface RouterDeps {
   client: LaunchClient;
   vehicles: VehicleClient;
@@ -198,7 +201,15 @@ export function launchesRouter(config: Config, deps: RouterDeps): Router {
     });
   });
 
+  // One test email at a time, at most every 30 seconds: the endpoint sends real mail.
+  let lastTestAt = 0;
   router.post('/notifications/test', async (_req, res) => {
+    const now = Date.now();
+    if (now - lastTestAt < TEST_EMAIL_INTERVAL_MS) {
+      res.status(429).json({ sent: false, error: 'Wait a little before sending another test email.' });
+      return;
+    }
+    lastTestAt = now;
     const sent = await emailer.sendTest();
     res.status(sent ? 200 : 503).json({ sent });
   });

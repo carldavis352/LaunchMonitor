@@ -307,4 +307,12 @@ describe('POST /api/notifications/test', () => {
     const res = await request(app).post('/api/notifications/test').expect(503);
     expect(res.body.sent).toBe(false);
   });
+
+  it('sends at most one test email every 30 seconds', async () => {
+    const sendTest = vi.fn().mockResolvedValue(true);
+    const app = appWith(okFetch([]), { ...noopEmailer, sendTest });
+    await request(app).post('/api/notifications/test').expect(200);
+    await request(app).post('/api/notifications/test').expect(429);
+    expect(sendTest).toHaveBeenCalledTimes(1);
+  });
 });
