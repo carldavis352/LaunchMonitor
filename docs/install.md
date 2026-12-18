@@ -37,7 +37,7 @@ your settings and data.
 
 Without questions: `launch-monitor-setup-<version>.exe /SILENT /DATADIR="D:\Launches"`.
 
-## Linux and macOS (release archive)
+## Linux (release archive)
 
 1. Install [Node.js](https://nodejs.org) 24 or newer.
 2. Download `launch-monitor-v<version>.tar.gz` and unpack it:

@@ -41,7 +41,7 @@
       {
         "assets": [
           { "path": "release-assets/launch-monitor-setup-*.exe", "label": "Windows installer (unsigned)" },
-          { "path": "release-assets/launch-monitor-v*.tar.gz", "label": "Linux and macOS (needs Node.js 24+)" },
+          { "path": "release-assets/launch-monitor-v*.tar.gz", "label": "Linux (needs Node.js 24+)" },
           { "path": "release-assets/SHA256SUMS", "label": "SHA256SUMS" }
         ],
         "successComment": false,

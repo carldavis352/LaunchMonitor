@@ -16,7 +16,7 @@ mission briefings beside the live data.
   OneDrive, Dropbox or Google Drive to share it between computers. Past launches build up in an
   archive there, so the app keeps working when the API is unreachable.
 
-It runs on your own computer (Windows installer, or Node.js on Linux and macOS) and listens only
+It runs on your own computer (Windows installer, or Node.js on Linux) and listens only
 on `127.0.0.1`, or optionally your Tailscale address to reach it from your phone.
 
 ## Get started
@@ -26,7 +26,7 @@ on `127.0.0.1`, or optionally your Tailscale address to reach it from your phone
 asks where to keep the data, which providers to follow, and (optionally) the Gmail account to
 send alerts from. Launch Monitor then waits in the notification area and opens in your browser.
 
-**Linux and macOS**: install [Node.js](https://nodejs.org) 24 or newer, download
+**Linux**: install [Node.js](https://nodejs.org) 24 or newer, download
 `launch-monitor-v<version>.tar.gz`, unpack it, and run `./start.sh`. Open http://127.0.0.1:8790.
 
 **From source**:
@@ -42,7 +42,7 @@ To keep it running (alerts only go out while it runs), see [docs/install.md](doc
 
 ## Documentation
 
-- [Install and run it](docs/install.md): Windows, Linux, macOS, as a service, updating.
+- [Install and run it](docs/install.md): Windows, Linux, as a service, updating.
 - [Email alerts](docs/alerts.md): set up Gmail, choose when alerts go out, test them.
 - [Settings](docs/configuration.md): every option in `config.json`, where your data is kept,
   reaching it over Tailscale.

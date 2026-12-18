@@ -191,7 +191,7 @@ describe('what a release is made of', () => {
     assert.match(START, /exec node server\/dist\/server\.js/);
   });
 
-  it('has git hooks and scripts that run on Linux and macOS too', () => {
+  it('has git hooks and scripts that run on Linux too', () => {
     const modes = spawnSync('git', ['ls-files', '-s', '.githooks', 'deploy/linux/install.sh', 'research/run.sh'], { cwd: root, encoding: 'utf8' }).stdout;
     for (const line of modes.trim().split('\n')) assert.match(line, /^100755 /, line);
   });

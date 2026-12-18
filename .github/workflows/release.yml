@@ -7,7 +7,7 @@ name: Release
 #   test       typecheck and tests, on Linux and Windows
 #   version    semantic-release as a dry run: is there a release, and which version
 #   installer  the Windows installer, installed and started once
-#   archive    the built app for Linux and macOS
+#   archive    the built app for Linux
 #   release    checksums, attestations, the tag and the release
 #
 # semantic-release is installed from the lockfile in .github/release-tools (npm ci, no install
