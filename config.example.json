@@ -1,0 +1,16 @@
+{
+  "dataDir": "data",
+  "port": 8790,
+  "bind": ["127.0.0.1"],
+  "providers": ["SpaceX", "Blue Origin", "NASA"],
+  "cacheTtlMinutes": 60,
+  "historyMinYear": 1957,
+  "notifications": {
+    "enabled": true,
+    "leadTimesHours": [24, 1],
+    "alertOnNew": true,
+    "alertOnDateSet": true,
+    "checkIntervalMinutes": 15,
+    "appBaseUrl": "http://127.0.0.1:8790"
+  }
+}
