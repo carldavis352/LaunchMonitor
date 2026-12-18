@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, it } from 'node:test';
 import { conflictLines } from '../scripts/check-conflicts.ts';
 import { decode, fileId, findHits, isNoreply, parseDenylist, scanFiles } from '../scripts/check-private.ts';
+import { readPin, versionInfo } from '../scripts/build-installer.ts';
+import { ico } from '../scripts/icons.ts';
+import { licenceText, PARTS, START } from '../scripts/package.ts';
 import { cleanVersion, stampVersion } from '../scripts/stamp-version.ts';
 
 const root = resolve(import.meta.dirname, '..');
+const read = (path: string) => readFileSync(join(root, path), 'utf8');
 const temp = () => mkdtempSync(join(tmpdir(), 'launch-monitor-scripts-'));
 function privateCheck(text: string): number {
   return spawnSync(process.execPath, [join(root, 'scripts/check-private.ts'), '--stdin'], { input: text }).status!;
@@ -157,5 +161,83 @@ describe('the conflict-marker check', () => {
     const mark = (c: string) => c.repeat(7);
     assert.deepEqual(conflictLines(`a\n${mark('<')} HEAD\nb\n${mark('=')}\nc\n${mark('>')} branch\n`), [2, 4, 6]);
     assert.deepEqual(conflictLines('a\n==== heading ====\n---\n'), []);
+  });
+});
+
+describe('what a release is made of', () => {
+  it('bundles a pinned Node.js 24 or newer', () => {
+    const pin = readPin(read('installer/node.json'));
+    assert.ok(Number(pin.version.split('.')[0]) >= 24);
+    assert.throws(() => readPin(JSON.stringify({ ...pin, url: 'https://example.com/node.zip' })));
+    assert.equal(versionInfo('1.2.3-beta.1'), '1.2.3.0');
+  });
+
+  it('carries no settings, credentials or data, only their examples', () => {
+    for (const part of PARTS) assert.doesNotMatch(part, /(^|\/)(config\.json|\.env|data)$/, part);
+    assert.ok(PARTS.includes('config.example.json') && PARTS.includes('.env.example'));
+  });
+
+  it("carries every package's licence", () => {
+    const dir = temp();
+    const pkg = join(dir, 'node_modules', 'some-lib');
+    mkdirSync(pkg, { recursive: true });
+    writeFileSync(join(pkg, 'package.json'), '{ "name": "some-lib", "version": "1.0.0", "license": "MIT" }');
+    writeFileSync(join(pkg, 'LICENSE'), 'MIT licence text');
+    assert.match(licenceText(join(dir, 'node_modules')), /some-lib 1\.0\.0 \(MIT\)[\s\S]*MIT licence text/);
+  });
+
+  it('starts from start.sh with Node.js 24', () => {
+    assert.match(START, /-lt 24/);
+    assert.match(START, /exec node server\/dist\/server\.js/);
+  });
+
+  it('has git hooks and scripts that run on Linux and macOS too', () => {
+    const modes = spawnSync('git', ['ls-files', '-s', '.githooks', 'deploy/linux/install.sh', 'research/run.sh'], { cwd: root, encoding: 'utf8' }).stdout;
+    for (const line of modes.trim().split('\n')) assert.match(line, /^100755 /, line);
+  });
+});
+
+describe('the Windows installer', () => {
+  const iss = read('installer/launch-monitor.iss');
+  const tray = read('installer/LaunchMonitor.cs');
+
+  it('installs for this user only, and needs no administrator', () => {
+    assert.match(iss, /^PrivilegesRequired=lowest$/m);
+    assert.match(iss, /^DefaultDirName=\{autopf\}\\Launch Monitor$/m);
+  });
+
+  it('asks for the data folder, providers and email once, and keeps them on update', () => {
+    assert.match(iss, /CreateInputDirPage/);
+    assert.match(iss, /CreateInputOptionPage/);
+    assert.match(iss, /EmailPage\.Add\('Gmail app password:', True\)/, 'the password is typed into a password box');
+    assert.match(iss, /if not HasConfig then\s+WriteConfig;/);
+    assert.match(iss, /if not HasEnv then\s+WriteEnv;/);
+  });
+
+  it('never deletes settings or data on uninstall', () => {
+    const block = /\[UninstallDelete\]([\s\S]*?)\n\[/.exec(iss)![1]!;
+    const lines = block.split('\n').filter((l) => /^Type:/.test(l));
+    assert.deepEqual(lines, ['Type: files; Name: "{localappdata}\\Launch Monitor\\server.log"']);
+  });
+
+  it('can start with Windows, in the background', () => {
+    assert.match(iss, /CurrentVersion\\Run.*--background.*Tasks: startup/);
+  });
+
+  it('has a tray program that runs the server with its settings and quits on request', () => {
+    assert.match(tray, /--quit/);
+    assert.match(tray, /EnvironmentVariables\["LAUNCH_MONITOR_HOME"\] = settingsDir/);
+    assert.match(tray, /EnvironmentVariables\["LAUNCH_MONITOR_PARENT"\] = "stdin"/);
+  });
+});
+
+describe('the icon', () => {
+  it('is a valid .ico with every size asked for', () => {
+    const file = ico([16, 32, 256]);
+    assert.equal(file.readUInt16LE(2), 1);
+    assert.equal(file.readUInt16LE(4), 3);
+    assert.equal(file.readUInt8(6 + 32), 0, '256 is written as 0');
+    const last = 6 + 32;
+    assert.equal(file.readUInt32LE(last + 8) + file.readUInt32LE(last + 12), file.length);
   });
 });

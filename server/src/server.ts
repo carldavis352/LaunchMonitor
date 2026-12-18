@@ -43,6 +43,14 @@ function detectClientDir(): string | undefined {
 }
 
 function main(): void {
+  // Started by the Windows tray program, which holds our stdin: when it goes away (quit, killed,
+  // signed out), so do we, so a server never runs on without the program that controls it.
+  if (process.env.LAUNCH_MONITOR_PARENT === 'stdin') {
+    process.stdin.on('end', () => process.exit(0));
+    process.stdin.on('close', () => process.exit(0));
+    process.stdin.resume();
+  }
+
   const home = settingsDir();
   // Secrets live in <settings>/.env (see .env.example). Loaded before the
   // emailer reads them; an existing process env always wins.
