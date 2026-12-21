@@ -268,4 +268,22 @@ describe('the repository setup', () => {
     for (const path of ['CLAUDE.local.md', 'config.json', '.env', 'data/x.json', 'research/research.log']) assert.ok(ignored(path), path);
     for (const path of ['config.example.json', '.env.example']) assert.ok(!ignored(path), path);
   });
+
+  it('builds a Docker image on pinned bases that runs as an unprivileged user', () => {
+    const dockerfile = read('Dockerfile');
+    const bases = [...dockerfile.matchAll(/^FROM (?:--platform=\S+ )?(\S+)/gm)].map((m) => m[1]!);
+    assert.equal(bases.length, 2);
+    for (const base of bases) assert.match(base, /^node:24[\w.-]*@sha256:[0-9a-f]{64}$/, base);
+    assert.match(dockerfile, /^USER node$/m);
+    assert.match(dockerfile, /LAUNCH_MONITOR_BIND=container/);
+    // Loopback only on the host: never a bare port, which Docker publishes on every address.
+    assert.match(read('compose.yaml'), /- "127\.0\.0\.1:8790:8790"/);
+  });
+
+  it('keeps settings, secrets, data and private notes out of the Docker build', () => {
+    const ignore = read('.dockerignore').split(/\r?\n/);
+    for (const entry of ['.git', 'config.json', '.env', '.env.*', 'data', '*.local.md', '**/node_modules']) assert.ok(ignore.includes(entry), entry);
+    assert.ok(ignore.includes('!.env.example'));
+  });
 });
+

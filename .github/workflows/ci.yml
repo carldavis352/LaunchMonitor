@@ -57,6 +57,33 @@ jobs:
           curl -fs http://127.0.0.1:8790/api/health | grep "\"dataDir\":\"$RUNNER_TEMP/launch-data\""
           curl -fs http://127.0.0.1:8790/ | grep '<app-root>'
 
+  # The Docker image is built, started with a volume, and answers as the unprivileged user.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: docker build --build-arg VERSION=0.0.1 -t launch-monitor:ci .
+      - name: It starts
+        run: |
+          docker volume create lm-config
+          # Settings in the volume, written as the image's own user, as a person would.
+          docker run --rm -v lm-config:/config --entrypoint sh launch-monitor:ci \
+            -c 'echo "{ \"notifications\": { \"enabled\": false } }" > /config/config.json'
+          docker run -d --name lm -p 127.0.0.1:8790:8790 -v lm-config:/config launch-monitor:ci
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8790/api/health && break; sleep 1; done
+          echo
+          curl -fs http://127.0.0.1:8790/api/health | grep '"version":"0.0.1"'
+          curl -fs http://127.0.0.1:8790/api/health | grep '"dataDir":"/config/data"'
+          curl -fs http://127.0.0.1:8790/ | grep '<app-root>'
+          test "$(docker exec lm id -un)" = node
+          docker exec lm test -w /config
+      - name: Server log
+        if: always()
+        run: docker logs lm || true
+
   checks:
     runs-on: ubuntu-latest
     steps:
