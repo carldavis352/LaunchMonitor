@@ -75,4 +75,17 @@ describe('loadConfig', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('takes the bind addresses from LAUNCH_MONITOR_BIND when it is set', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lm-config-'));
+    try {
+      writeFileSync(join(dir, 'config.json'), '{ "bind": ["127.0.0.1"] }', 'utf-8');
+      expect(loadConfig(dir, { LAUNCH_MONITOR_BIND: 'container' }).bind).toEqual(['container']);
+      expect(loadConfig(dir, { LAUNCH_MONITOR_BIND: ' 127.0.0.1 , tailscale ' }).bind).toEqual(['127.0.0.1', 'tailscale']);
+      expect(loadConfig(dir, { LAUNCH_MONITOR_BIND: ' , ' }).bind).toEqual(['127.0.0.1']);
+      expect(loadConfig(dir, {}).bind).toEqual(['127.0.0.1']);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

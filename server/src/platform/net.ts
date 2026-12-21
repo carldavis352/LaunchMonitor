@@ -3,8 +3,15 @@ import { networkInterfaces } from 'node:os';
 /**
  * Bind-address resolution. The app is deliberately NOT exposed to the local network:
  * config lists loopback and/or the `"tailscale"` sentinel, which resolves to
- * this machine's Tailscale IPv4.
+ * this machine's Tailscale IPv4. In the Docker image the `"container"` sentinel
+ * listens on the container's own interfaces; which host address that reaches is
+ * decided where the port is published (compose.yaml publishes it on loopback).
  */
+
+/** Whether this process runs in the Launch Monitor image (its Dockerfile sets this). */
+export function inContainer(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.LAUNCH_MONITOR_CONTAINER === '1';
+}
 
 /** Whether an IPv4 address falls in Tailscale's CGNAT range, 100.64.0.0/10. */
 export function isTailscaleAddress(addr: string): boolean {
@@ -87,13 +94,22 @@ export function awaitTailscaleAddress(
  * Expand configured bind entries into concrete IPs. The `"tailscale"` sentinel
  * becomes the detected tailnet address; when tailscale is not up *yet*, that
  * entry is skipped here and picked up later by `awaitTailscaleAddress` so the
- * remaining binds can start serving immediately. Returns the de-duplicated
- * list — empty means nothing usable was configured.
+ * remaining binds can start serving immediately. The `"container"` sentinel
+ * becomes every interface of the container, and is skipped outside the image.
+ * Returns the de-duplicated list — empty means nothing usable was configured.
  */
-export function resolveBinds(binds: string[]): string[] {
+export function resolveBinds(binds: string[], env: NodeJS.ProcessEnv = process.env): string[] {
   const resolved: string[] = [];
   for (const b of binds) {
-    if (b.toLowerCase() === 'tailscale') {
+    if (b.toLowerCase() === 'container') {
+      if (!inContainer(env)) {
+        console.warn('[net] "container" bind is only used in the Docker image — skipped here.');
+        continue;
+      }
+      // The container's own network namespace: nothing outside it reaches this
+      // unless the port is published, and compose.yaml publishes it on loopback.
+      resolved.push('0.0.0.0');
+    } else if (b.toLowerCase() === 'tailscale') {
       const addr = tailscaleAddress();
       if (!addr) {
         console.warn(
