@@ -8,7 +8,7 @@
   </nav>
   <span class="spacer"></span>
   @if (status()) {
-    <span class="alerts" [class.on]="alertsOn()" [title]="alertsOn() ? 'Email alerts are configured' : 'Set GMAIL_USER / GMAIL_APP_PASSWORD / ALERT_TO_EMAIL in launches/.env to enable email alerts'">
+    <span class="alerts" [class.on]="alertsOn()" [title]="alertsOn() ? 'Alerts are configured' : 'Set GMAIL_USER / GMAIL_APP_PASSWORD / ALERT_TO_EMAIL, or HOME_ASSISTANT_WEBHOOK_URL, in .env to turn on alerts'">
       {{ alertsLabel() }}
     </span>
   }
