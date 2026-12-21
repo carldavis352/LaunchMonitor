@@ -5,6 +5,8 @@ launches happen: your everyday PC (it starts at sign-in), or an always-on machin
 Raspberry Pi or a small cloud server. **Run only one copy against a data folder**, or you get
 every alert twice.
 
+For Docker, see [docker.md](docker.md).
+
 ## Windows (installer)
 
 1. Download `launch-monitor-setup-<version>.exe` from the

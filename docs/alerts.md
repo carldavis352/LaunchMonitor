@@ -1,5 +1,8 @@
 # Email alerts
 
+Alerts can also go to Home Assistant, with or without email: see
+[home-assistant.md](home-assistant.md).
+
 Launch Monitor checks the upcoming launches every 15 minutes and emails you:
 
 - **before each launch**: by default about 24 hours and about 1 hour before. Each alert is sent

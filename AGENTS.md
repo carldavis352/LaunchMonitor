@@ -14,6 +14,7 @@ launch, and shows researched mission briefings, rocket notes and people notes ne
 - `installer/` and `scripts/build-installer.ts`: the Windows installer (Inno Setup, bundled
   Node.js, a small tray program).
 - `deploy/`: run it as a service from a source checkout (systemd on Linux, a Windows service).
+- `Dockerfile`, `compose.yaml`: the Docker image, published to ghcr.io with each release.
 - `research/`: optional prompts and scripts for an AI agent to write briefings and notes.
 
 ## Commands
@@ -66,7 +67,9 @@ tokens.
   browser.
 - It listens on `127.0.0.1` unless the user changes that. There is no sign-in, so beyond loopback
   it may only listen on a Tailscale address (the `"tailscale"` bind); never default to or document
-  `0.0.0.0` or a LAN address.
+  `0.0.0.0` or a LAN address. The one exception is inside the Docker image (the `"container"`
+  bind, used only there), where the published port decides who reaches it: publish it on
+  `127.0.0.1` or a Tailscale address only, never a bare port.
 - Programs are started with argument lists, never a shell string.
 - Keep files under about 400 lines where you can, and dependencies few. A new runtime dependency
   needs a reason in the pull request.

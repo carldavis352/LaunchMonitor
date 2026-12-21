@@ -3,12 +3,14 @@
 Launch Monitor reads two files from its **settings folder**:
 
 - `config.json`: the settings below. Safe to share.
-- `.env`: the email password and addresses ([alerts.md](alerts.md)). Private.
+- `.env`: the email password and addresses ([alerts.md](alerts.md)), and the Home Assistant
+  webhook ([home-assistant.md](home-assistant.md)). Private.
 
 | How it runs | Settings folder |
 | --- | --- |
 | Windows installer | `%LOCALAPPDATA%\Launch Monitor` (tray icon → *Open settings folder*) |
 | `deploy/linux/install.sh` | `~/.config/launch-monitor` |
+| Docker image | `/config` in the container ([docker.md](docker.md)) |
 | Release archive, source checkout | the app folder itself |
 | Any of them, with `LAUNCH_MONITOR_HOME` set | that folder |
 
@@ -34,7 +36,7 @@ A missing `config.json` means every default. After a change, restart Launch Moni
 | --- | --- | --- |
 | `dataDir` | `"data"` | The data folder: an absolute path, or relative to the settings folder. |
 | `port` | `8790` | The port the app listens on. |
-| `bind` | `["127.0.0.1"]` | The addresses it listens on: `127.0.0.1` and/or `"tailscale"`. |
+| `bind` | `["127.0.0.1"]` | The addresses it listens on: `127.0.0.1` and/or `"tailscale"`. In the Docker image, `"container"` (set by the image: see [docker.md](docker.md)). The `LAUNCH_MONITOR_BIND` environment variable, comma-separated, replaces it. |
 | `providers` | SpaceX, Blue Origin, NASA | Words matched (ignoring case) against the launch provider's and mission agencies' names and abbreviations. `"NASA"` also catches NASA missions on other rockets. Others: `"Rocket Lab"`, `"United Launch Alliance"`, `"Arianespace"`, `"ISRO"`, `"JAXA"`. |
 | `cacheTtlMinutes` | `60` | How long Launch Library answers are kept in memory. Lower than about 10 risks the free tier's limit of ~15 requests an hour. |
 | `historyMinYear` | `1957` | Past launches before this year are left out. |
