@@ -188,6 +188,7 @@ export interface SentNotification {
 
 export interface StatusInfo {
   providers: string[];
+  /** Whether alerts can go out: email, or a Home Assistant webhook, is set up. */
   emailConfigured: boolean;
   notifications: {
     enabled: boolean;

@@ -198,6 +198,7 @@ export function launchesRouter(config: Config, deps: RouterDeps): Router {
     const s = notifier.status();
     res.json({
       providers: config.providers,
+      // Email or the Home Assistant webhook (the name is kept for existing clients).
       emailConfigured: emailer.configured(),
       notifications: {
         enabled: s.enabled,
