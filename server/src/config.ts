@@ -208,9 +208,17 @@ export function normalizeConfig(raw: unknown, baseDir: string): Config {
 /**
  * Load and validate config.json from the settings folder `dir`. A missing file
  * means "all defaults" (data in `<dir>/data`); an unreadable or invalid one is
- * a clear startup error.
+ * a clear startup error. `LAUNCH_MONITOR_BIND` (comma-separated) replaces
+ * "bind": the Docker image sets it to `container`.
  */
-export function loadConfig(dir: string): Config {
+export function loadConfig(dir: string, env: NodeJS.ProcessEnv = process.env): Config {
+  const config = readConfigFile(dir);
+  const bind = env.LAUNCH_MONITOR_BIND?.split(',').map((b) => b.trim()).filter(Boolean);
+  if (bind?.length) config.bind = bind;
+  return config;
+}
+
+function readConfigFile(dir: string): Config {
   const path = resolve(dir, 'config.json');
   let text: string;
   try {
