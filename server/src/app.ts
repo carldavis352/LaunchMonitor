@@ -4,6 +4,7 @@ import express, { type Express, type Request, type Response, type NextFunction }
 import { createAstronautClient, type AstronautClient } from './astronautApi.js';
 import type { Config } from './config.js';
 import { createEmailer, type Emailer } from './email.js';
+import { withHomeAssistant } from './homeAssistant.js';
 import { createLaunchClient, type LaunchClient } from './launchApi.js';
 import { createNotifier, type Notifier } from './notifier.js';
 import { withPeopleArchive } from './peopleStore.js';
@@ -20,6 +21,10 @@ export interface AppDeps {
   emailer?: Emailer;
   /** Shown by /api/health. */
   version?: string;
+  /** Environment for the Home Assistant webhook; defaults to process.env. */
+  env?: Record<string, string | undefined>;
+  /** fetch for the Home Assistant webhook (tests). */
+  webhookFetch?: typeof fetch;
 }
 
 export interface App {
@@ -48,15 +53,15 @@ export function createApp(config: Config, deps: AppDeps = {}): App {
     deps.astronauts ?? createAstronautClient({}),
     config.dataDir,
   );
-  const emailer =
-    deps.emailer ??
-    createEmailer({
-      // Resolved per send, not once at startup: at boot the tailnet interface
-      // often is not up yet, and a frozen loopback URL makes every link in
-      // every later alert dead on any other device.
-      appBaseUrl: () => resolveAppBaseUrl(config.notifications.appBaseUrl, config.port),
-      dataDir: config.dataDir,
-    });
+  // Resolved per send, not once at startup: at boot the tailnet interface
+  // often is not up yet, and a frozen loopback URL makes every link in
+  // every later alert dead on any other device.
+  const appBaseUrl = (): string => resolveAppBaseUrl(config.notifications.appBaseUrl, config.port);
+  // Alerts go by email and, when HOME_ASSISTANT_WEBHOOK_URL is set, to Home Assistant.
+  const emailer = withHomeAssistant(
+    deps.emailer ?? createEmailer({ appBaseUrl, dataDir: config.dataDir }),
+    { appBaseUrl, env: deps.env, fetchImpl: deps.webhookFetch },
+  );
   const notifier = createNotifier({
     client,
     emailer,
