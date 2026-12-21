@@ -1,0 +1,20 @@
+# Only what the image build needs. Never settings, secrets, data or private notes.
+**/node_modules
+**/dist
+**/.angular
+.git
+.github
+.githooks
+.claude
+.playwright-mcp
+data
+installer/output
+release-assets
+config.json
+.env
+.env.*
+!.env.example
+*.local.md
+*.log
+Dockerfile
+compose.yaml
