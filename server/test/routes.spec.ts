@@ -172,6 +172,23 @@ describe('GET /api/launches/*', () => {
   });
 });
 
+describe('GET /api/homeassistant', () => {
+  it('summarizes the upcoming launches for a Home Assistant sensor', async () => {
+    const app = appWith(
+      okFetch([
+        RAW('id-far', 'Far Launch', '2099-02-01T00:00:00Z'),
+        RAW('id-near', 'Near Launch', '2099-01-01T00:00:00Z'),
+      ]),
+    );
+    const res = await request(app).get('/api/homeassistant').expect(200);
+    expect(res.body.state).toBe('Near Launch');
+    expect(res.body.next).toMatchObject({ id: 'id-near', provider: 'SpaceX', url: 'http://127.0.0.1:8790/launches/id-near' });
+    expect(res.body.next.secondsUntil).toBeGreaterThan(0);
+    expect(res.body.upcoming.map((l: { id: string }) => l.id)).toEqual(['id-far']);
+    expect(res.body.upcomingCount).toBe(2);
+  });
+});
+
 describe('GET /api/vehicles', () => {
   it('aggregates distinct rockets across both feeds with note annotation', async () => {
     const notesDir = join(root, 'data', 'vehicles');

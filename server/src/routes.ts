@@ -9,10 +9,12 @@ import {
   vehicleNoteIndexById,
 } from './briefingStore.js';
 import type { Emailer } from './email.js';
+import { homeAssistantSummary } from './homeAssistant.js';
 import type { LaunchClient, LaunchKind, LaunchListResult } from './launchApi.js';
 import type { AstronautClient } from './astronautApi.js';
 import type { Notifier } from './notifier.js';
 import { listPeopleNotes, peopleNoteIndexById, readPersonNote } from './peopleStore.js';
+import { resolveAppBaseUrl } from './platform/net.js';
 import { StoreError } from './platform/pathSafety.js';
 import type { VehicleClient } from './vehicleApi.js';
 import { verifyFlagFor } from './verifyFlags.js';
@@ -67,6 +69,13 @@ export function launchesRouter(config: Config, deps: RouterDeps): Router {
     const result = await listWithBriefings('upcoming');
     result.launches.sort((a, b) => a.net.localeCompare(b.net)); // soonest first
     res.json(result);
+  });
+
+  // For a Home Assistant REST sensor: the next launch and the few after it.
+  router.get('/homeassistant', async (_req, res) => {
+    const result = await listWithBriefings('upcoming');
+    const appBaseUrl = resolveAppBaseUrl(config.notifications.appBaseUrl, config.port);
+    res.json(homeAssistantSummary(result, appBaseUrl, Date.now()));
   });
 
   router.get('/launches/previous', async (_req, res) => {
