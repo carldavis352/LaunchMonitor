@@ -9,6 +9,7 @@ name: Release
 #   installer  the Windows installer, installed and started once
 #   archive    the built app for Linux
 #   release    checksums, attestations, the tag and the release
+#   image      the Docker image, for amd64 and arm64, pushed to ghcr.io once the release exists
 #
 # semantic-release is installed from the lockfile in .github/release-tools (npm ci, no install
 # scripts), so every package under it is pinned, and is not a dependency of the app.
@@ -175,3 +176,51 @@ jobs:
           $SEMANTIC_RELEASE 2>&1 | tee release.log
           # What was released is what was built.
           grep -q "Created tag v$VERSION" release.log || { echo "::error::semantic-release did not create v$VERSION, the version that was built."; exit 1; }
+
+  image:
+    needs: [version, release]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push to ghcr.io
+      id-token: write # attestations are signed with this run's identity
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Tags
+        id: tags
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          image="ghcr.io/${OWNER,,}/launch-monitor"
+          IFS=. read -r major minor _ <<< "$VERSION"
+          {
+            echo "image=$image"
+            echo "tags<<EOF"
+            printf '%s\n' "$image:$VERSION" "$image:$major.$minor" "$image:$major" "$image:latest"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        id: push
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          build-args: VERSION=${{ needs.version.outputs.version }}
+          tags: ${{ steps.tags.outputs.tags }}
+          push: true
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ steps.tags.outputs.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
