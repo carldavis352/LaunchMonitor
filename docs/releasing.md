@@ -10,7 +10,14 @@ Releases are automatic. Every merge to `master` runs [release.yml](../.github/wo
 3. if there is a version, the Windows installer is built, installed and started once on a
    Windows machine, and the Linux archive is built;
 4. `SHA256SUMS` and GitHub build attestations are made for the files, the tag `v<version>` is
-   pushed, and the GitHub release is published with notes made from the commits.
+   pushed, and the GitHub release is published with notes made from the commits;
+5. the Docker image is built for `linux/amd64` and `linux/arm64` and pushed to
+   `ghcr.io/<owner>/launch-monitor` with the tags `<version>`, `<major>.<minor>`, `<major>` and
+   `latest`, with a build attestation.
+
+The first time an image is pushed, GitHub makes the package private. Make it public once, in the
+package's settings (Packages → launch-monitor → Package settings → Change visibility), so people
+can pull it without signing in.
 
 Nothing is committed to `master`: a release's version is its tag, stamped into the files when
 they are built. The repository's `package.json` stays at `0.0.0-development`.
