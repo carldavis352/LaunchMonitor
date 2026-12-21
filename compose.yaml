@@ -1,0 +1,22 @@
+# Launch Monitor with Docker Compose: docker compose up -d, then open http://127.0.0.1:8790.
+# docs/docker.md explains the settings; docs/home-assistant.md connects it to Home Assistant.
+services:
+  launch-monitor:
+    image: ghcr.io/carldavis352/launch-monitor:latest
+    restart: unless-stopped
+    # Published on this machine's loopback only: there is no sign-in, so don't publish it on a
+    # LAN address. Use your Tailscale address instead to reach it from your other devices.
+    ports:
+      - "127.0.0.1:8790:8790"
+    volumes:
+      # config.json, .env and the data folder.
+      - launch-monitor:/config
+    environment:
+      # Times in alert emails are shown in this time zone.
+      TZ: Etc/UTC
+    # Lets alerts reach a Home Assistant on this machine at http://host.docker.internal:8123.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  launch-monitor:
